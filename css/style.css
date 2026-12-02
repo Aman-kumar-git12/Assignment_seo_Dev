@@ -849,6 +849,54 @@ a {
   margin-bottom: 0.75rem;
 }
 
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  padding-right: 2.85rem;
+}
+
+.password-input-wrap input::-ms-reveal,
+.password-input-wrap input::-ms-clear {
+  display: none;
+}
+
+.toggle-password-btn.is-active {
+  color: var(--color-blue-600);
+}
+
+.toggle-password-btn #eye-slash {
+  display: none;
+}
+
+.toggle-password-btn.is-active #eye-slash {
+  display: inline;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 0.45rem;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition), background-color var(--transition);
+}
+
+.toggle-password-btn:hover {
+  color: var(--color-navy-900);
+  background-color: var(--color-surface);
+}
+
 .admin-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

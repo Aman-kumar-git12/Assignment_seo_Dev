@@ -6,6 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const authCard = document.getElementById('admin-auth-card');
   const loginForm = document.getElementById('admin-login-form');
   const keyInput = document.getElementById('admin-key-input');
+  const toggleKeyBtn = document.getElementById('toggle-key-btn');
+  const eyeSlash = document.getElementById('eye-slash');
   const loginBtn = document.getElementById('admin-login-btn');
   const authError = document.getElementById('admin-auth-error');
 
@@ -196,6 +198,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  const setKeyVisibility = (visible) => {
+    keyInput.type = visible ? 'text' : 'password';
+    if (toggleKeyBtn) {
+      toggleKeyBtn.classList.toggle('is-active', visible);
+      toggleKeyBtn.setAttribute('aria-pressed', String(visible));
+      toggleKeyBtn.setAttribute('aria-label', visible ? 'Hide admin key' : 'Show admin key');
+    }
+    if (eyeSlash) eyeSlash.hidden = !visible;
+  };
+
+  if (toggleKeyBtn) {
+    toggleKeyBtn.addEventListener('click', () => {
+      setKeyVisibility(keyInput.type === 'password');
+    });
+  }
+
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const enteredKey = keyInput.value.trim();
@@ -221,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
   logoutBtn.addEventListener('click', () => {
     clearKey();
     keyInput.value = '';
+    setKeyVisibility(false);
     setLocked();
   });
 
