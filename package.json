@@ -1,0 +1,14 @@
+{
+  "name": "northstar-web-studio-frontend",
+  "version": "1.0.0",
+  "description": "Frontend static site for NorthStar Web Studio",
+  "scripts": {
+    "start": "live-server . --port=3000 --no-browser",
+    "dev": "live-server . --port=3000 --no-browser"
+  },
+  "author": "NorthStar Web Studio",
+  "license": "ISC",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}
