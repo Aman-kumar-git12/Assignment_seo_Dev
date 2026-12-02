@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 44" width="700" height="44" role="img" aria-label="Project highlights">
+  <rect width="700" height="44" rx="10" fill="#0a2540" stroke="#1d4ed8" stroke-width="1.2" />
+  <circle cx="24" cy="22" r="5" fill="#60a5fa">
+    <animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite" />
+  </circle>
+
+  <text x="44" y="27" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="600" opacity="0">
+    Fast &amp; Mobile-First Business Website
+    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.05;0.22;0.25;1" dur="12s" repeatCount="indefinite" />
+  </text>
+
+  <text x="44" y="27" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="600" opacity="0">
+    Contact Form → Express API → MongoDB Atlas
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.25;0.30;0.47;0.50;1" dur="12s" repeatCount="indefinite" />
+  </text>
+
+  <text x="44" y="27" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="600" opacity="0">
+    Admin Requests Dashboard Protected by Admin Key
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.50;0.55;0.72;0.75;1" dur="12s" repeatCount="indefinite" />
+  </text>
+
+  <text x="44" y="27" fill="#86efac" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="600" opacity="0">
+    Built-In Technical &amp; Local On-Page SEO
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.75;0.80;0.97;1" dur="12s" repeatCount="indefinite" />
+  </text>
+</svg>

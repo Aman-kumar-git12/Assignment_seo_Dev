@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 180" width="900" height="180" role="img" aria-label="NorthStar Web Studio Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06182c" />
+      <stop offset="55%" stop-color="#0a2540" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="glowLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0" />
+      <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="180" rx="16" fill="url(#bgGrad)" />
+
+  <!-- Subtle animated background rings -->
+  <circle cx="790" cy="45" r="55" fill="none" stroke="#60a5fa" stroke-opacity="0.2" stroke-width="1.5">
+    <animate attributeName="r" values="48;60;48" dur="5s" repeatCount="indefinite" />
+    <animate attributeName="stroke-opacity" values="0.15;0.38;0.15" dur="5s" repeatCount="indefinite" />
+  </circle>
+  <circle cx="790" cy="45" r="28" fill="none" stroke="#93c5fd" stroke-opacity="0.3" stroke-width="1.5">
+    <animate attributeName="r" values="24;34;24" dur="3.5s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Animated twinkling star badge -->
+  <g transform="translate(68, 90)">
+    <rect x="-26" y="-26" width="52" height="52" rx="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5" />
+    <polygon points="0,-16 4.5,-5 16,-4.5 7,3 10,15 0,8.5 -10,15 -7,3 -16,-4.5 -4.5,-5" fill="#ffffff">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite" />
+    </polygon>
+  </g>
+
+  <!-- Title & Subtitle -->
+  <text x="116" y="76" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="30" font-weight="700">
+    NorthStar Web Studio
+  </text>
+  <text x="116" y="106" fill="#dbeafe" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="16" font-weight="500">
+    Business Website &amp; Contact Management System with Built-In SEO
+  </text>
+
+  <!-- Animated accent scan line -->
+  <rect x="116" y="122" width="420" height="3" rx="2" fill="url(#glowLine)">
+    <animate attributeName="width" values="180;460;180" dur="4s" repeatCount="indefinite" />
+  </rect>
+
+  <!-- Live pulse indicator -->
+  <g transform="translate(116, 146)">
+    <circle cx="6" cy="-4" r="5" fill="#4ade80">
+      <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite" />
+    </circle>
+    <text x="18" y="0" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13">
+      Frontend + Express API + MongoDB Atlas + On-Page SEO
+    </text>
+  </g>
+</svg>

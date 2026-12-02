@@ -1,59 +1,121 @@
-# NorthStar Web Studio — Frontend
+<div align="center">
 
-Simple, fast business website built with plain HTML5, CSS3, and vanilla JavaScript.
+<img src="./images/header-banner.svg" alt="NorthStar Web Studio Animated Banner" width="100%" />
 
-## Run Locally
+<br /><br />
+
+<img src="./images/typing-tagline.svg" alt="Animated project highlights" />
+
+<br /><br />
+
+<img src="./images/tech-stack.svg" alt="HTML5, CSS3, JavaScript, Node.js, Express, MongoDB, SEO Ready" />
+
+<br /><br />
+
+<a href="https://github.com/Aman-kumar-git12/Assignment_seo_Backend">
+  <img src="./images/backend-repo-badge.svg" alt="Backend Repository: Assignment_seo_Backend" />
+</a>
+
+</div>
+
+---
+
+## ⚙️ How the Website Works
+
+The website has two simple flows:
+
+### 🙋 User Flow
+
+Any user can visit the website, fill out the contact form, and submit their details or message.
+
+```text
+User → Contact Form → API → Backend → Request Saved
+```
+
+- **Frontend Form:** Collects `Name`, `Email`, `Phone` (optional), and `Message` with instant client-side validation.
+- **API Request:** Submits via `fetch()` as `POST /api/contact` without reloading the page.
+- **Backend & Database:** Sanitizes input, blocks bots via a hidden honeypot field + rate limiting, and saves the request to MongoDB Atlas.
+
+---
+
+### 🔐 Admin Flow
+
+There is no separate admin account. Any person with the **Admin Key** can access all submitted requests.
+
+The Admin Key is stored in the backend `.env` file. The admin sends a `GET` request with the correct key, and the backend returns all submitted requests.
+
+```text
+Admin → GET Request + Admin Key → Backend → All Requests
+```
+
+> [!IMPORTANT]
+> If the Admin Key is incorrect or missing, the backend responds with `401 Unauthorized` and the requests are not returned.
+
+- Click **Get Request** in the navbar (or visit `/admin` / `/admin/requests`) and enter the `ADMIN_KEY` to view, search, and update lead statuses (`new`, `contacted`, `archived`).
+
+---
+
+### 🔄 Overall Flow
+
+```text
+User  → Contact Form      → Backend → Save Request
+                                    ↓
+Admin → GET + Admin Key   → Backend → View Requests
+```
+
+---
+
+## 🔍 SEO
+
+The website also has built-in SEO to help search engines like Google understand and discover the website.
+
+### 🚀 SEO Flow
+
+```text
+Website
+   ↓
+SEO Metadata + Structured Data
+   ↓
+robots.txt + sitemap.xml
+   ↓
+Google Crawlers
+   ↓
+Google Index
+   ↓
+Google Search Results
+```
+
+### ✅ What is Included
+
+| Feature | Purpose |
+| :--- | :--- |
+| 🏷️ **SEO-friendly page title & meta description** | Keyword-first title (`58` chars) and CTA description (`155` chars) |
+| 🧱 **Proper `H1`, `H2`, and `H3` structure** | One `<h1>` with main keyword and clean heading hierarchy |
+| 🔗 **Canonical URL** | Prevents duplicate-URL indexing issues |
+| 📍 **Local SEO keywords** | Natural Delhi NCR business & service keywords |
+| 🧩 **JSON-LD business structured data** | `LocalBusiness` / `ProfessionalService` schema for Google |
+| 📣 **Open Graph & Twitter Card metadata** | Clean previews when shared on social media & messaging apps |
+| 🖼️ **SEO-friendly image `alt` text** | Descriptive filenames, `alt` text, `width`/`height`, and `loading="lazy"` |
+| 🤖 **`robots.txt`** | Guides search engine crawlers and links to the sitemap |
+| 🗺️ **`sitemap.xml`** | Helps Google discover and index the site faster |
+
+> [!TIP]
+> After deployment, **Google Search Console** can be used to submit `sitemap.xml`, inspect your live URL, and check whether Google has crawled and indexed the website.
+
+---
+
+## ⚡ Quick Run Commands
 
 ```bash
+# 1. Start Backend (with nodemon)
+cd backend
+npm install
+npm run dev
+
+# 2. Start Frontend (in a second terminal)
 cd frontend
 npm install
 npm run dev
 ```
 
-Also start the backend server in another terminal (`cd ../backend && npm run dev`) so the contact form can talk to the API on `http://localhost:5001`.
 
----
-
-## How the Contact Form Works (Frontend → Backend)
-
-1. **User fills the form (`index.html`):**
-   - Fields: `name` (required), `email` (required), `phone` (optional), `message` (required, max 2000 characters), plus a hidden `website` honeypot field to catch bots.
-2. **Client-side validation & request (`js/script.js` + `js/config.js`):**
-   - `js/script.js` checks every field before sending and shows inline errors if anything is invalid.
-   - `js/config.js` sets `API_BASE_URL`:
-     - Uses `http://localhost:5001` when running the separate frontend dev server (`npm run dev`).
-     - Uses `''` (same origin) when served directly by Express (`http://localhost:5001`) or in production.
-   - Sends a JSON `POST` request using `fetch()` to:
-     ```text
-     POST /api/contact
-     ```
-   - Disables the submit button (`Sending Request...`), shows the server's success/error message, and resets the form on success.
-3. **Backend API & database (`backend/`):**
-   - **Rate limiter (`middleware/rateLimiter.js`):** Allows max 10 requests per 15 minutes per IP.
-   - **Controller (`controllers/contactController.js`):** Blocks requests if the hidden `website` honeypot field is filled, strips HTML tags, validates inputs, and saves the lead.
-   - **Database (`models/Contact.js`):** Stores `{ name, email, phone, message, status, source, createdAt, updatedAt }` in MongoDB (`northstar_web_studio.contacts`).
-   - **Response:** Returns `201 Created` JSON `{ success: true, message, data: { id, status, createdAt } }` (or `400` / `500` on error).
-   - **Admin APIs (require `x-admin-key` header):**
-     - `GET /api/contact` — lists saved submissions (supports `?status=new|contacted|archived&limit=50`).
-     - `PATCH /api/contact/:id` — updates lead status.
-
----
-
-## How SEO Is Working
-
-All SEO is baked directly into static HTML so search engines read everything immediately:
-
-- **Title & Meta Description (`index.html`):**
-  - `<title>` (58 chars) starts with the main keyword `Web Design Company in Delhi`.
-  - `<meta name="description">` (155 chars) includes the keyword and a clear call to action.
-- **Clean Heading Structure:**
-  - Exactly one `<h1>` in the Hero section containing the main keyword, followed by `<h2>` for sections and `<h3>` for cards (no skipped heading levels).
-- **Semantic HTML:** Uses `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, and `<footer>` with `lang="en"` and mobile `viewport`.
-- **Structured Data & Social Tags:**
-  - JSON-LD (`LocalBusiness` + `ProfessionalService`) gives Google your Delhi address, phone, email, hours, and service area.
-  - Open Graph (`og:*`) and Twitter Card (`twitter:*`) tags format link previews when shared.
-- **Speed & Images:**
-  - Zero framework bloat, deferred JS (`defer`), explicit `width` & `height` on images (prevents layout shift), `fetchpriority="high"` on `hero.jpg`, and `loading="lazy"` on below-the-fold images with descriptive filenames and `alt` text.
-- **Crawlability (`robots.txt` & `sitemap.xml`):**
-  - `robots.txt` allows search engines (`Allow: /`) and links to `sitemap.xml`.
-  - `<link rel="canonical">` and `sitemap.xml` point search engines to your main homepage URL (update `https://www.northstarweb.in` to your live domain before deploying).
