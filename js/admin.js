@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   const STORAGE_KEY = 'northstar_admin_key';
+  const STATUSES = ['new', 'contacted', 'archived'];
   const baseUrl = window.APP_CONFIG?.API_BASE_URL ?? '';
 
   const authCard = document.getElementById('admin-auth-card');
@@ -19,27 +20,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const statusMsg = document.getElementById('admin-status-msg');
   const requestsList = document.getElementById('requests-list');
 
-  const statTotal = document.getElementById('stat-total');
-  const statNew = document.getElementById('stat-new');
-  const statContacted = document.getElementById('stat-contacted');
-  const statArchived = document.getElementById('stat-archived');
-
   const getSavedKey = () => sessionStorage.getItem(STORAGE_KEY) || '';
   const saveKey = (key) => sessionStorage.setItem(STORAGE_KEY, key);
   const clearKey = () => sessionStorage.removeItem(STORAGE_KEY);
 
-  const showBanner = (type, text) => {
-    statusMsg.hidden = false;
-    statusMsg.className = `form-status ${type === 'success' ? 'is-success' : 'is-error'}`;
+  /** Build DOM nodes safely without raw HTML interpolation. */
+  const el = (tag, attrs = {}, children = []) => {
+    const node = document.createElement(tag);
+    Object.entries(attrs).forEach(([k, v]) => {
+      if (k === 'className') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else node.setAttribute(k, v);
+    });
+    children.forEach((child) => {
+      if (child) node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+    });
+    return node;
+  };
+
+  const setBanner = (type, text) => {
+    statusMsg.hidden = !text;
+    statusMsg.className = text ? `form-status is-${type}` : 'form-status';
     statusMsg.textContent = text;
   };
 
-  const hideBanner = () => {
-    statusMsg.hidden = true;
-    statusMsg.textContent = '';
-  };
-
-  const setLockedState = (errorText = '') => {
+  const setLocked = (errorText = '') => {
     authCard.hidden = false;
     dashboard.hidden = true;
     actionsBar.hidden = true;
@@ -47,18 +52,11 @@ document.addEventListener('DOMContentLoaded', () => {
     requestsList.textContent = '';
   };
 
-  const setUnlockedState = () => {
+  const setUnlocked = () => {
     authCard.hidden = true;
     dashboard.hidden = false;
     actionsBar.hidden = false;
     authError.textContent = '';
-  };
-
-  const updateStats = (items) => {
-    statTotal.textContent = String(items.length);
-    statNew.textContent = String(items.filter((i) => i.status === 'new').length);
-    statContacted.textContent = String(items.filter((i) => i.status === 'contacted').length);
-    statArchived.textContent = String(items.filter((i) => i.status === 'archived').length);
   };
 
   const formatDate = (iso) => {
@@ -66,48 +64,37 @@ document.addEventListener('DOMContentLoaded', () => {
     const d = new Date(iso);
     return Number.isNaN(d.getTime())
       ? iso
-      : d.toLocaleString('en-IN', {
-          dateStyle: 'medium',
-          timeStyle: 'short'
-        });
+      : d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  };
+
+  const updateStats = (items) => {
+    document.getElementById('stat-total').textContent = String(items.length);
+    STATUSES.forEach((s) => {
+      document.getElementById(`stat-${s}`).textContent = String(
+        items.filter((item) => item.status === s).length
+      );
+    });
   };
 
   const createRequestCard = (item) => {
-    const card = document.createElement('article');
-    card.className = 'request-card';
-
-    const top = document.createElement('div');
-    top.className = 'request-card-top';
-
-    const titleWrap = document.createElement('div');
-    const nameEl = document.createElement('h2');
-    nameEl.className = 'request-name';
-    nameEl.textContent = item.name || 'Unnamed';
-
-    const dateEl = document.createElement('p');
-    dateEl.className = 'request-date';
-    dateEl.textContent = `Submitted ${formatDate(item.createdAt)}`;
-
-    titleWrap.appendChild(nameEl);
-    titleWrap.appendChild(dateEl);
-
-    const statusWrap = document.createElement('div');
-    statusWrap.className = 'request-status-wrap';
-
-    const badge = document.createElement('span');
-    badge.className = `status-badge status-${item.status || 'new'}`;
-    badge.textContent = (item.status || 'new').toUpperCase();
-
-    const select = document.createElement('select');
-    select.className = 'status-select';
-    select.setAttribute('aria-label', `Update status for ${item.name || 'request'}`);
-    ['new', 'contacted', 'archived'].forEach((statusOpt) => {
-      const opt = document.createElement('option');
-      opt.value = statusOpt;
-      opt.textContent = statusOpt.charAt(0).toUpperCase() + statusOpt.slice(1);
-      if ((item.status || 'new') === statusOpt) opt.selected = true;
-      select.appendChild(opt);
+    const currentStatus = item.status || 'new';
+    const badge = el('span', {
+      className: `status-badge status-${currentStatus}`,
+      text: currentStatus.toUpperCase()
     });
+
+    const select = el(
+      'select',
+      {
+        className: 'status-select',
+        'aria-label': `Update status for ${item.name || 'request'}`
+      },
+      STATUSES.map((s) => {
+        const opt = el('option', { value: s, text: s.charAt(0).toUpperCase() + s.slice(1) });
+        if (s === currentStatus) opt.selected = true;
+        return opt;
+      })
+    );
 
     select.addEventListener('change', async () => {
       const nextStatus = select.value;
@@ -122,64 +109,41 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify({ status: nextStatus })
         });
         const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.error || 'Failed to update status.');
-        }
+        if (!res.ok || !data.success) throw new Error(data.error || 'Failed to update status.');
+
         item.status = nextStatus;
         badge.className = `status-badge status-${nextStatus}`;
         badge.textContent = nextStatus.toUpperCase();
-        showBanner('success', `Updated "${item.name}" to ${nextStatus}.`);
+        setBanner('success', `Updated "${item.name}" to ${nextStatus}.`);
         await loadRequests(false);
       } catch (err) {
         select.value = item.status || 'new';
-        showBanner('error', err.message || 'Could not update status.');
+        setBanner('error', err.message || 'Could not update status.');
       } finally {
         select.disabled = false;
       }
     });
 
-    statusWrap.appendChild(badge);
-    statusWrap.appendChild(select);
-    top.appendChild(titleWrap);
-    top.appendChild(statusWrap);
-
-    const metaList = document.createElement('ul');
-    metaList.className = 'request-meta';
-
-    const emailLi = document.createElement('li');
-    const emailStrong = document.createElement('strong');
-    emailStrong.textContent = 'Email: ';
-    const emailLink = document.createElement('a');
-    emailLink.href = `mailto:${item.email}`;
-    emailLink.textContent = item.email;
-    emailLi.appendChild(emailStrong);
-    emailLi.appendChild(emailLink);
-    metaList.appendChild(emailLi);
-
-    const phoneLi = document.createElement('li');
-    const phoneStrong = document.createElement('strong');
-    phoneStrong.textContent = 'Phone: ';
-    phoneLi.appendChild(phoneStrong);
-    if (item.phone) {
-      const phoneLink = document.createElement('a');
-      phoneLink.href = `tel:${item.phone}`;
-      phoneLink.textContent = item.phone;
-      phoneLi.appendChild(phoneLink);
-    } else {
-      const naSpan = document.createElement('span');
-      naSpan.textContent = 'Not provided';
-      phoneLi.appendChild(naSpan);
-    }
-    metaList.appendChild(phoneLi);
-
-    const msgEl = document.createElement('p');
-    msgEl.className = 'request-message';
-    msgEl.textContent = item.message || '';
-
-    card.appendChild(top);
-    card.appendChild(metaList);
-    card.appendChild(msgEl);
-    return card;
+    return el('article', { className: 'request-card' }, [
+      el('div', { className: 'request-card-top' }, [
+        el('div', {}, [
+          el('h2', { className: 'request-name', text: item.name || 'Unnamed' }),
+          el('p', { className: 'request-date', text: `Submitted ${formatDate(item.createdAt)}` })
+        ]),
+        el('div', { className: 'request-status-wrap' }, [badge, select])
+      ]),
+      el('ul', { className: 'request-meta' }, [
+        el('li', {}, [
+          el('strong', { text: 'Email: ' }),
+          el('a', { href: `mailto:${item.email}`, text: item.email })
+        ]),
+        el('li', {}, [
+          el('strong', { text: 'Phone: ' }),
+          item.phone ? el('a', { href: `tel:${item.phone}`, text: item.phone }) : el('span', { text: 'Not provided' })
+        ])
+      ]),
+      el('p', { className: 'request-message', text: item.message || '' })
+    ]);
   };
 
   const renderRequests = (items) => {
@@ -187,58 +151,48 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStats(items);
 
     if (!items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'admin-empty';
-      empty.textContent = 'No contact requests found for the current filter.';
-      requestsList.appendChild(empty);
+      requestsList.appendChild(
+        el('div', { className: 'admin-empty', text: 'No contact requests found for the current filter.' })
+      );
       return;
     }
 
-    items.forEach((item) => {
-      requestsList.appendChild(createRequestCard(item));
-    });
+    items.forEach((item) => requestsList.appendChild(createRequestCard(item)));
   };
 
   const loadRequests = async (clearNotice = true) => {
     const adminKey = getSavedKey();
     if (!adminKey) {
-      setLockedState();
+      setLocked();
       return;
     }
-
-    if (clearNotice) hideBanner();
+    if (clearNotice) setBanner('', '');
 
     const params = new URLSearchParams();
     if (statusFilter.value) params.set('status', statusFilter.value);
     if (searchInput.value.trim()) params.set('search', searchInput.value.trim());
 
-    const queryString = params.toString();
-    const url = `${baseUrl}/api/admin/requests${queryString ? `?${queryString}` : ''}`;
+    const qs = params.toString();
+    const url = `${baseUrl}/api/admin/requests${qs ? `?${qs}` : ''}`;
 
     try {
-      const response = await fetch(url, {
-        headers: {
-          'x-admin-key': adminKey
-        }
-      });
-
+      const response = await fetch(url, { headers: { 'x-admin-key': adminKey } });
       const result = await response.json();
 
       if (response.status === 401) {
         clearKey();
-        setLockedState(result.error || 'Invalid Admin Key. Please try again.');
+        setLocked(result.error || 'Invalid Admin Key. Please try again.');
         return;
       }
-
       if (!response.ok || !result.success) {
         throw new Error(result.error || 'Unable to load contact requests.');
       }
 
-      setUnlockedState();
+      setUnlocked();
       renderRequests(result.data || []);
     } catch (err) {
-      setUnlockedState();
-      showBanner('error', err.message || 'Network error while fetching contact requests.');
+      setUnlocked();
+      setBanner('error', err.message || 'Network error while fetching contact requests.');
     }
   };
 
@@ -258,28 +212,18 @@ document.addEventListener('DOMContentLoaded', () => {
     loginBtn.textContent = 'View Contact Requests';
   });
 
-  filterForm.addEventListener('submit', (event) => {
-    event.preventDefault();
+  filterForm.addEventListener('submit', (e) => {
+    e.preventDefault();
     loadRequests(true);
   });
-
-  statusFilter.addEventListener('change', () => {
-    loadRequests(true);
-  });
-
-  refreshBtn.addEventListener('click', () => {
-    loadRequests(true);
-  });
-
+  statusFilter.addEventListener('change', () => loadRequests(true));
+  refreshBtn.addEventListener('click', () => loadRequests(true));
   logoutBtn.addEventListener('click', () => {
     clearKey();
     keyInput.value = '';
-    setLockedState('');
+    setLocked();
   });
 
-  if (getSavedKey()) {
-    loadRequests(true);
-  } else {
-    setLockedState();
-  }
+  if (getSavedKey()) loadRequests(true);
+  else setLocked();
 });

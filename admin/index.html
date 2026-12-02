@@ -2,121 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — Contact Requests | NorthStar Web Studio</title>
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" href="/images/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="/css/style.css" />
-  <script src="/js/config.js" defer></script>
-  <script src="/js/admin.js" defer></script>
+  <meta http-equiv="refresh" content="0; url=/admin/requests" />
+  <title>Redirecting to Admin Requests…</title>
+  <script>window.location.replace('/admin/requests');</script>
 </head>
-<body class="admin-body">
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="/" class="brand-logo" aria-label="NorthStar Web Studio Home">
-        <span class="brand-mark" aria-hidden="true">N</span>
-        <span class="brand-name">NorthStar Web Studio</span>
-      </a>
-
-      <nav class="primary-nav is-open-desktop" aria-label="Admin Navigation">
-        <ul class="nav-list admin-nav-list">
-          <li><a href="/" class="nav-link">Back to Website</a></li>
-          <li><a href="/admin/requests" class="nav-link nav-cta">Get Request</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main class="section admin-section">
-    <div class="container">
-      <div class="admin-header-row">
-        <div>
-          <p class="section-tag">Admin Portal</p>
-          <h1>Contact Form Submissions</h1>
-          <p class="section-lead">
-            View, search, and update quote requests stored in MongoDB Atlas.
-          </p>
-        </div>
-
-        <div class="admin-header-actions" id="admin-actions" hidden>
-          <button type="button" id="refresh-btn" class="btn btn-primary">Refresh</button>
-          <button type="button" id="logout-btn" class="btn btn-outline-dark">Lock Admin</button>
-        </div>
-      </div>
-
-      <!-- Admin Key Gate -->
-      <section class="admin-auth-card" id="admin-auth-card" aria-labelledby="admin-auth-heading">
-        <h2 id="admin-auth-heading">Admin Authentication</h2>
-        <p class="admin-auth-note">
-          Enter your <code>ADMIN_KEY</code> from <code>backend/.env</code> to load saved contact requests.
-        </p>
-        <form id="admin-login-form" class="admin-auth-form">
-          <div class="form-group">
-            <label for="admin-key-input">Admin Key</label>
-            <input
-              type="password"
-              id="admin-key-input"
-              name="adminKey"
-              placeholder="Enter ADMIN_KEY"
-              required
-              autocomplete="current-password"
-            />
-          </div>
-          <button type="submit" id="admin-login-btn" class="btn btn-primary">
-            View Contact Requests
-          </button>
-        </form>
-        <p id="admin-auth-error" class="field-error" role="alert"></p>
-      </section>
-
-      <!-- Admin Dashboard -->
-      <section id="admin-dashboard" hidden aria-live="polite">
-        <div class="admin-stats" id="admin-stats">
-          <div class="stat-card">
-            <span class="stat-label">Total Shown</span>
-            <strong class="stat-value" id="stat-total">0</strong>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">New</span>
-            <strong class="stat-value" id="stat-new">0</strong>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Contacted</span>
-            <strong class="stat-value" id="stat-contacted">0</strong>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Archived</span>
-            <strong class="stat-value" id="stat-archived">0</strong>
-          </div>
-        </div>
-
-        <form class="admin-toolbar" id="admin-filter-form">
-          <div class="form-group admin-search-group">
-            <label for="search-input">Search Requests</label>
-            <input
-              type="search"
-              id="search-input"
-              placeholder="Search by name, email, phone, or message..."
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="status-filter">Status</label>
-            <select id="status-filter">
-              <option value="">All Statuses</option>
-              <option value="new">New</option>
-              <option value="contacted">Contacted</option>
-              <option value="archived">Archived</option>
-            </select>
-          </div>
-
-          <button type="submit" class="btn btn-primary admin-search-btn">Search</button>
-        </form>
-
-        <div id="admin-status-msg" class="form-status" role="status" hidden></div>
-        <div id="requests-list" class="requests-list"></div>
-      </section>
-    </div>
-  </main>
+<body>
+  <p>Redirecting to <a href="/admin/requests">Admin Requests</a>…</p>
 </body>
 </html>
